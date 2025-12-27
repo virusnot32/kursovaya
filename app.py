@@ -57,13 +57,14 @@ async def detect_objects(
             text = f"{label} {conf:.2f} {distance_str}"
             t_size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 1)[0]
             c2 = x1 + t_size[0], y1 - t_size[1] - 3
-            cv2.rectangle(img, (x1, y1), c2, color, -1) # Заливка фона текста
+            cv2.rectangle(img, (x1, y1), c2, color, -1)
             cv2.putText(img, text, (x1, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
 
             logs.append({
                 "object": label,
                 "confidence": round(conf, 2),
-                "distance": f"{dist_val:.2f} м" if dist_val else "—"
+                "distance": f"{dist_val:.2f} м" if dist_val else "—",
+                "bbox": [int(x1), int(y1), int(x2), int(y2)]
             })
 
     _, encoded_img = cv2.imencode('.jpg', img)

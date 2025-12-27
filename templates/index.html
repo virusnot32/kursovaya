@@ -100,6 +100,9 @@
             padding: 10px;
             border-radius: 8px;
             min-width: 300px;
+            position: relative;
+            display: inline-block;
+            line-height: 0;
         }
         .image-wrapper img { width: 100%; border-radius: 4px; display: block; }
 
@@ -122,6 +125,31 @@
         }
         .log-item span { color: var(--success); font-weight: bold; }
         .log-dist { color: var(--accent); float: right; }
+
+
+        #highlight-box {
+            position: absolute;
+            border: 3px solid #00f2ff;
+            box-shadow: 0 0 15px #00f2ff;
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+            transition: all 0.1s ease;
+            border-radius: 4px;
+
+            box-sizing: border-box;
+        }
+
+        .log-item:hover {
+            background: #2a2a2a;
+            cursor: crosshair;
+        }
+
+        #resultImg {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
 
         .loader { display: none; margin: 20px auto; border: 4px solid #333; border-top: 4px solid var(--accent); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -162,7 +190,7 @@
 
         <div class="results-container" id="results">
             <div class="image-wrapper">
-                <img id="resultImg" src="" alt="Processed Image">
+                <div id="highlight-box"></div> <img id="resultImg" src="" alt="Processed Image">
             </div>
             <div class="logs-wrapper">
                 <h3 style="margin-top:0">Лог детекции</h3>
@@ -216,6 +244,31 @@
                                 <span>[${log.object}]</span> Conf: ${log.confidence}
                                 <span class="log-dist">Dist: ${log.distance}</span>
                             `;
+
+                            div.onmouseenter = () => {
+                                const img = document.getElementById('resultImg');
+                                const highlight = document.getElementById('highlight-box');
+                                
+                                const rect = img.getBoundingClientRect();
+                                const parentRect = img.parentElement.getBoundingClientRect();
+
+                                const scaleX = img.clientWidth / img.naturalWidth;
+                                const scaleY = img.clientHeight / img.naturalHeight;
+
+                                const left = log.bbox[0] * scaleX + (rect.left - parentRect.left);
+                                const top = log.bbox[1] * scaleY + (rect.top - parentRect.top);
+
+                                highlight.style.left = left + 'px';
+                                highlight.style.top = top + 'px';
+                                highlight.style.width = ((log.bbox[2] - log.bbox[0]) * scaleX) + 'px';
+                                highlight.style.height = ((log.bbox[3] - log.bbox[1]) * scaleY) + 'px';
+                                highlight.style.display = 'block';
+                            };
+
+                            div.onmouseleave = () => {
+                                document.getElementById('highlight-box').style.display = 'none';
+                            };
+
                             logList.appendChild(div);
                         }, index * 100);
                     });
